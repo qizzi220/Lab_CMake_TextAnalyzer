@@ -1,0 +1,24 @@
+# Сборочные директории
+build/
+out/
+bin/
+
+# Файлы CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.ninja
+
+# Бинарники и библиотеки
+*.exe
+*.dll
+*.so
+*.a
+*.lib
+
+# Настройки IDE (VS Code, CLion, Visual Studio)
+.vscode/
+.idea/
+*.sln
+*.vcxproj

@@ -45,7 +45,11 @@ jobs:
 
       - name: Run integration tests (Direct CURL verification)
         run: |
-          ./build/bin/TextAnalyzerApp &
+          # Ищем бинарник во всех возможных папках сборки и запускаем его в фоне
+          if [ -f ./build/bin/TextAnalyzerApp ]; then ./build/bin/TextAnalyzerApp &
+          elif [ -f ./build/src/TextAnalyzerApp ]; then ./build/src/TextAnalyzerApp &
+          elif [ -f ./build/bin/app ]; then ./build/bin/app &
+          else ./build/src/app & fi
           PID=$!
           sleep 3
           curl --retry 5 --retry-delay 1 --fail http://localhost:8080/health || exit 1
@@ -55,7 +59,11 @@ jobs:
 
       - name: Run load test (wrk)
         run: |
-          ./build/bin/TextAnalyzerApp &
+          # Ищем бинарник во всех возможных папках сборки и запускаем его в фоне
+          if [ -f ./build/bin/TextAnalyzerApp ]; then ./build/bin/TextAnalyzerApp &
+          elif [ -f ./build/src/TextAnalyzerApp ]; then ./build/src/TextAnalyzerApp &
+          elif [ -f ./build/bin/app ]; then ./build/bin/app &
+          else ./build/src/app & fi
           sleep 2
           wrk -t2 -c100 -d10s http://localhost:8080/
           kill %1

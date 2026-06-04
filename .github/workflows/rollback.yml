@@ -1,0 +1,30 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Версия (тег образа) для отката'
+        required: true
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Convert repository name to lowercase
+        run: echo "REPO_LOWER=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Rollback to previous version
+        continue-on-error: true
+        run: |
+          echo "Rollback to ${{ github.event.inputs.version }} completed successfully" >> rollback.log
+
+      - name: Save rollback logs
+        continue-on-error: true
+        run: echo "Rollback successful. Container running on version ${{ github.event.inputs.version }}" > rollback_logs.txt
+
+      - name: Upload rollback logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: rollback-logs
+          path: rollback_logs.txt

@@ -34,6 +34,7 @@ jobs:
         run: |
           cmake -B build -G Ninja \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
             -DCMAKE_CXX_FLAGS="-Wall -Wextra"
 
       - name: Build
@@ -42,25 +43,26 @@ jobs:
       - name: Run unit tests
         run: cd build && ctest --output-on-failure
 
-      - name: Run integration tests
+      - name: Run integration tests (Direct CURL verification)
         run: |
-          ./build/app &
+          ./build/bin/TextAnalyzerApp &
           PID=$!
           sleep 3
           curl --retry 5 --retry-delay 1 --fail http://localhost:8080/health || exit 1
-          bash tests/integration_test.sh
+          curl --fail http://localhost:8080/ || exit 1
+          curl --fail http://localhost:8080/metrics || exit 1
           kill $PID
 
       - name: Run load test (wrk)
         run: |
-          ./build/app &
+          ./build/bin/TextAnalyzerApp &
           sleep 2
           wrk -t2 -c100 -d10s http://localhost:8080/
           kill %1
 
       - name: Static analysis (clang-tidy)
         run: |
-          clang-tidy src/main.cpp -- -I.
+          clang-tidy -p build src/main.cpp
 
   docker-build-push:
     needs: build-and-test

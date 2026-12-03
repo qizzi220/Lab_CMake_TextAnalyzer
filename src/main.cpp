@@ -6,7 +6,7 @@ int main() {
     int words = TextUtils::countWords(input);
     
     std::cout << "Text: " << input << std::endl;
-    std::cout << "Word count: " << words << std::endl;
+    std::cout << "Total wordsS: " << words << std::endl;
     
     return 0;
-}
+};
